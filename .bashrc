@@ -35,6 +35,15 @@ add_paths \
     /home/mlpx/tools/dotnet10 \
     /home/mlpx/.dotnet/tools \
     /home/mlpx/colibri/c \
+    /home/mlpx/tools \
+
+add_wofi_desktop_files(){
+  for d in "$@"; do
+    [[ -d "$d" && ! "$XDG_DATA_DIRS" =~ (^|:)$d(:|$) ]] && XDG_DATA_DIRS="$XDG_DATA_DIRS:$d"
+  done
+}
+add_wofi_desktop_files \
+    /home/mlpx/.local/share/applications/wofi \
 
 # export NVM_DIR="$HOME/.nvm"
 # [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
@@ -42,3 +51,6 @@ add_paths \
 
 eval "$(oh-my-posh init bash --config '~/.config/hypr/ohmyposh.json')"
 neofetch
+
+# Unity CLI
+case ":${PATH}:" in *:"$HOME/.local/bin":*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac

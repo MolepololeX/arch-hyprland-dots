@@ -274,6 +274,17 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name = "godot project manager",
+    match = {
+        class = "Godot",
+        title = "Godot Engine - Project Manager",
+    },
+    float = true,
+    center = true,
+    size = "1280 960",
+})
+
+hl.window_rule({
     name = "floating spotify",
     match = {
         class = "Spotify",
