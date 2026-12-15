@@ -41,11 +41,10 @@ hl.monitor({
 
 local terminal = "kitty"
 local fileManager = "thunar"
-local menu =
-"wofi --show drun --width 500 --normal-window --allow-images --hide-scroll --lines 4 --style ~/.config/hypr/wofi.css"
+local menu = "wofi --show drun --width 500 --normal-window --allow-images --hide-scroll --lines 4 --style ~/.config/hypr/wofi.css"
 local browser = "firefox"
 local lock = "hyprlock --grace 3"
-local snap = "hyprshot -m region -o ~/screenshots/ -f screenshot_$(date +\"%Y_%m_%d_%H_%M_%S\").png -z"
+local snap = "hyprshot -m region -o ~/screenshots/ -f screenshot_$(date +\"%Y_%m_%d_%H_%M_%S\").png"
 
 --################
 --## AUTOSTART ###
