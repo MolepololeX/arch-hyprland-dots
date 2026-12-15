@@ -18,6 +18,7 @@ alias wer='wergefragthat'
 alias t='tmux'
 alias tn='tmux new -s default'
 alias ta='tmux attach -t default'
+alias less='less -r'
 
 export DOTNET_ROOT="$HOME/tools/dotnet10"
 export NIXPKGS_ALLOW_UNFREE=1
