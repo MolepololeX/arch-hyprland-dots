@@ -173,7 +173,7 @@ hl.config({
             -- color = "0x55" .. BG, --TODO after fixing colors import
         },
         blur = {
-            enabled = true,
+            enabled = false,
             size = 3,
             passes = 3,
             xray = true,
