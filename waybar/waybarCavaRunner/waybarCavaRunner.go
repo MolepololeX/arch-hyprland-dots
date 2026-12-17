@@ -14,7 +14,7 @@ import (
 
 const MAX_BAR_VALUE = 999
 const CAVA_FETCH_INTERVAL_MILLISECONDS = 50
-const INTERPOLATION_AMOUNT = 0.1
+const INTERPOLATION_AMOUNT = 0.08
 
 func readCavaValues(reader io.ReadCloser) []int {
 	var values []int
