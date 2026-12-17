@@ -11,25 +11,25 @@ hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
 
 -- main setup
 hl.monitor({
-    output = "DP-1",
-    mode = "highres@highrr",
-    position = "2560x0",
-    scale = "1",
+	output = "DP-1",
+	mode = "highres@highrr",
+	position = "2560x0",
+	scale = "1",
 })
 
 hl.monitor({
-    output = "DP-2",
-    mode = "highres@highrr",
-    position = "0x0",
-    scale = "1",
+	output = "DP-2",
+	mode = "highres@highrr",
+	position = "0x0",
+	scale = "1",
 })
 
 -- laptop
 hl.monitor({
-    output = "HDMI-A-1",
-    mode = "highres@highrr",
-    position = "auto",
-    scale = "1",
+	output = "HDMI-A-1",
+	mode = "highres@highrr",
+	position = "auto",
+	scale = "1",
 })
 
 -- fernseher
@@ -41,7 +41,8 @@ hl.monitor({
 
 local terminal = "kitty"
 local fileManager = "thunar"
-local menu = "wofi --show drun --width 500 --normal-window --allow-images --hide-scroll --lines 4 --style ~/.config/hypr/wofi.css"
+local menu =
+"wofi --show drun --width 500 --normal-window --allow-images --hide-scroll --lines 4 --style ~/.config/hypr/wofi.css"
 local browser = "firefox"
 local lock = "hyprlock --grace 3"
 local snap = "hyprshot -m region -o ~/screenshots/ -f screenshot_$(date +\"%Y_%m_%d_%H_%M_%S\").png"
@@ -51,10 +52,10 @@ local snap = "hyprshot -m region -o ~/screenshots/ -f screenshot_$(date +\"%Y_%m
 --################
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("waybar")
-    hl.exec_cmd("dunst")
-    hl.exec_cmd("xrandr --output HDMI-A-1 --primary")
+	hl.exec_cmd("awww-daemon")
+	hl.exec_cmd("waybar")
+	hl.exec_cmd("dunst")
+	hl.exec_cmd("xrandr --output HDMI-A-1 --primary")
 end)
 
 --############################
@@ -69,9 +70,9 @@ hl.env("HYPRCURSOR_SIZE", "24")
 --##################
 
 hl.gesture({
-    fingers = 3,
-    direction = "horizontal",
-    action = "workspace",
+	fingers = 3,
+	direction = "horizontal",
+	action = "workspace",
 })
 
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
@@ -128,13 +129,13 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag())
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize())
 
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
-    { locked = true, repeating = true })
+	{ locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
-    { locked = true, repeating = true })
+	{ locked = true, repeating = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
-    { locked = true, repeating = true })
+	{ locked = true, repeating = true })
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-    { locked = true, repeating = true })
+	{ locked = true, repeating = true })
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
 
@@ -144,180 +145,180 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 hl.config({
-    ecosystem = {
-        no_update_news = true,
-        no_donation_nag = true,
-    },
-    general = {
-        gaps_in = 0,
-        gaps_out = 0,
-        float_gaps = 25,
-        border_size = 0,
-        col = {
-            -- active_border = "0xFF" .. TXT_FG, --TODO: after fixing colors import
-            -- inactive_border = "0xFF" .. TXT_BG,
-        },
-        resize_on_border = true,
-        allow_tearing = false,
-        layout = "dwindle",
-    },
-    decoration = {
-        rounding = 0,
-        rounding_power = 1.0,
-        active_opacity = 1.0,
-        inactive_opacity = 1.0,
-        shadow = {
-            enabled = 0,
-            range = 16,
-            render_power = 2,
-            -- color = "0x55" .. BG, --TODO after fixing colors import
-        },
-        blur = {
-            enabled = false,
-            size = 3,
-            passes = 3,
-            xray = true,
-            noise = 0.1,
-            brightness = 0.67,
-        },
-    },
-    animations = {
-        enabled = false --"no, please :)",
-    },
-    dwindle = {
-        -- pseudotile = true # Master switch for pseudotiling. Enabling is bound to mainMod + P in the keybinds section below
-        preserve_split = true, -- You probably want this
-    },
-    master = {
-        new_status = "master",
-    },
+	ecosystem = {
+		no_update_news = true,
+		no_donation_nag = true,
+	},
+	general = {
+		gaps_in = 0,
+		gaps_out = 0,
+		float_gaps = 25,
+		border_size = 0,
+		col = {
+			-- active_border = "0xFF" .. TXT_FG, --TODO: after fixing colors import
+			-- inactive_border = "0xFF" .. TXT_BG,
+		},
+		resize_on_border = true,
+		allow_tearing = false,
+		layout = "dwindle",
+	},
+	decoration = {
+		rounding = 0,
+		rounding_power = 1.0,
+		active_opacity = 1.0,
+		inactive_opacity = 1.0,
+		shadow = {
+			enabled = 0,
+			range = 16,
+			render_power = 2,
+			-- color = "0x55" .. BG, --TODO after fixing colors import
+		},
+		blur = {
+			enabled = true,
+			size = 3,
+			passes = 3,
+			xray = true,
+			noise = 0.1,
+			brightness = 0.67,
+		},
+	},
+	animations = {
+		enabled = false --"no, please :)",
+	},
+	dwindle = {
+		-- pseudotile = true # Master switch for pseudotiling. Enabling is bound to mainMod + P in the keybinds section below
+		preserve_split = true, -- You probably want this
+	},
+	master = {
+		new_status = "master",
+	},
 
-    misc = {
-        force_default_wallpaper = 0,  -- Set to 0 or 1 to disable the anime mascot wallpapers
-        disable_hyprland_logo = true, -- If true disables the random hyprland logo / anime girl background. :(
-    },
-    --############
-    --## INPUT ###
-    --############
-    -- https://wiki.hypr.land/Configuring/Variables/#input
-    input = {
-        repeat_delay = 250,
-        repeat_rate = 50,
-        kb_layout = "us",
-        kb_variant = "",
-        kb_model = "",
-        kb_options = "",
-        kb_rules = "",
-        follow_mouse = 1,
-        -- sensitivity = 0 # -1.0 - 1.0, 0 means no modification.
-        sensitivity = 0.3,
-        accel_profile = "flat",
-        touchpad = {
-            natural_scroll = false,
-        },
-    }
+	misc = {
+		force_default_wallpaper = 0,  -- Set to 0 or 1 to disable the anime mascot wallpapers
+		disable_hyprland_logo = true, -- If true disables the random hyprland logo / anime girl background. :(
+	},
+	--############
+	--## INPUT ###
+	--############
+	-- https://wiki.hypr.land/Configuring/Variables/#input
+	input = {
+		repeat_delay = 250,
+		repeat_rate = 50,
+		kb_layout = "us",
+		kb_variant = "",
+		kb_model = "",
+		kb_options = "",
+		kb_rules = "",
+		follow_mouse = 1,
+		-- sensitivity = 0 # -1.0 - 1.0, 0 means no modification.
+		sensitivity = 0.3,
+		accel_profile = "flat",
+		touchpad = {
+			natural_scroll = false,
+		},
+	}
 })
 
 
 
 hl.window_rule({
-    name = "suppress-maximize-events",
-    match = {
-        class = ".*",
-    },
-    -- Ignore maximize requests from all apps. You'll probably like this.
-    suppress_event = "maximize",
+	name = "suppress-maximize-events",
+	match = {
+		class = ".*",
+	},
+	-- Ignore maximize requests from all apps. You'll probably like this.
+	suppress_event = "maximize",
 })
 
 hl.window_rule({
-    name = "floating border",
-    match = {
-        float = true,
-    },
-    border_size = 0,
+	name = "floating border",
+	match = {
+		float = true,
+	},
+	border_size = 0,
 })
 
 hl.window_rule({
-    name = "fix-xwayland-drags",
-    match = {
-        class = "^$",
-        title = "^$",
-        xwayland = true,
-        float = true,
-        fullscreen = false,
-        pin = false,
-    },
-    -- Fix some dragging issues with XWayland
-    no_focus = true,
+	name = "fix-xwayland-drags",
+	match = {
+		class = "^$",
+		title = "^$",
+		xwayland = true,
+		float = true,
+		fullscreen = false,
+		pin = false,
+	},
+	-- Fix some dragging issues with XWayland
+	no_focus = true,
 })
 
 hl.window_rule({
-    name = "image viewer floating center",
-    match = {
-        class = "imv",
-    },
-    float = true,
-    size = "1280 720",
-    center = true,
+	name = "image viewer floating center",
+	match = {
+		class = "imv",
+	},
+	float = true,
+	size = "1280 720",
+	center = true,
 })
 
 hl.window_rule({
-    name = "floating terminal",
-    match = {
-        class = "kitty",
-    },
-    -- match:float = true
-    float = true,
-    size = "1280 960",
-    center = true,
+	name = "floating terminal",
+	match = {
+		class = "kitty",
+	},
+	-- match:float = true
+	float = true,
+	size = "1280 960",
+	center = true,
 })
 
 hl.window_rule({
-    name = "godot project manager",
-    match = {
-        class = "Godot",
-        title = "Godot Engine - Project Manager",
-    },
-    float = true,
-    center = true,
-    size = "1280 960",
+	name = "godot project manager",
+	match = {
+		class = "Godot",
+		title = "Godot Engine - Project Manager",
+	},
+	float = true,
+	center = true,
+	size = "1280 960",
 })
 
 hl.window_rule({
-    name = "floating spotify",
-    match = {
-        class = "Spotify",
-    },
-    -- match:float = true
-    float = true,
-    size = "900 900",
-    move = "0 0",
-    workspace = "special:magic"
+	name = "floating spotify",
+	match = {
+		class = "Spotify",
+	},
+	-- match:float = true
+	float = true,
+	size = "900 900",
+	move = "0 0",
+	workspace = "special:magic"
 })
 
 hl.window_rule({
-    name = "steam friendslist",
-    match = {
-        title = "Friends List",
-    },
-    float = true,
-    size = "350 800",
-    center = true,
+	name = "steam friendslist",
+	match = {
+		title = "Friends List",
+	},
+	float = true,
+	size = "350 800",
+	center = true,
 })
 
 hl.window_rule({
-    name = "steam settings",
-    match = {
-        title = "Steam Settings",
-    },
-    float = true,
-    move = "1 1",
+	name = "steam settings",
+	match = {
+		title = "Steam Settings",
+	},
+	float = true,
+	move = "1 1",
 })
 
 hl.layer_rule({
-    name = "waybar layer blurr",
-    match = {
-        namespace = "waybar",
-    },
-    blur = true,
+	name = "waybar layer blurr",
+	match = {
+		namespace = "waybar",
+	},
+	blur = true,
 })

@@ -19,6 +19,8 @@ alias t='tmux'
 alias tn='tmux new -s default'
 alias ta='tmux attach -t default'
 alias less='less -r'
+alias ys='baul'
+alias yi='yay -S'
 
 export DOTNET_ROOT="$HOME/tools/dotnet10"
 export NIXPKGS_ALLOW_UNFREE=1
