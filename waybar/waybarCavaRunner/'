@@ -1,0 +1,17 @@
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func loop() {
+	for {
+		fmt.Println("Hello")
+		time.Sleep(time.Duration(time.Second))
+	}
+}
+
+func main() {
+	loop()
+}
