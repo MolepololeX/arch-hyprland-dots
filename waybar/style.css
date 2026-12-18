@@ -100,12 +100,12 @@ window#waybar {
 }
 
 #custom-cava {
-    font-family: Iosevka Nerd Font;
+    /* font-family: Iosevka Nerd Font; */
     padding: 0;
     margin: 0;
     color: @color6;
     /* font-size: 25px; */
-    font-size: 16px;
+    font-size: 9px;
 }
 
 #clock {

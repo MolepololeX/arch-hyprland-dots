@@ -24,6 +24,7 @@
         "clock"
     ],
     "mpris": {
+        "player": "spotify",
         "format": "{player_icon} {title}",
         "title-len": 32,
         "format": "{player_icon} {title}",

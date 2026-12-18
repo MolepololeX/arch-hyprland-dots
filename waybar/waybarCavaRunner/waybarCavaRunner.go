@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"io"
+	"os"
+
 	// "math"
 
 	// "math"
@@ -11,6 +13,10 @@ import (
 	"strings"
 	"time"
 )
+
+type CmdLineOptions struct {
+	debug bool
+}
 
 const MAX_BAR_VALUE = 999
 const CAVA_FETCH_INTERVAL_MILLISECONDS = 50
@@ -80,7 +86,7 @@ func easeInOutCubic(x float64) float64 {
 	}
 }
 
-func loop(reader io.ReadCloser, bars []string) {
+func loop(reader io.ReadCloser, bars []string, opts CmdLineOptions) {
 
 	lastCavaFetch := time.Now()
 
@@ -98,27 +104,28 @@ func loop(reader io.ReadCloser, bars []string) {
 			lastCavaFetch = time.Now()
 		}
 
-		for i := range len(values) {
-			valueNorm := (float64(values[i]) / float64(MAX_BAR_VALUE))
-
-			//faster lerping when going up
-			if values[i] < float64(newValues[i]) {
-				values[i] = Lerp(values[i], float64(newValues[i]), 0.3)
-			} else {
-				values[i] = Lerp(values[i], float64(newValues[i]), INTERPOLATION_AMOUNT)
+		if opts.debug {
+			fmt.Print("\033[2J\033[H")
+		}
+		if len(newValues) > 0 {
+			for i := range len(values) {
+				valueNorm := (float64(values[i]) / float64(MAX_BAR_VALUE))
+				//faster lerping when going up
+				if values[i] < float64(newValues[i]) {
+					values[i] = Lerp(values[i], float64(newValues[i]), 0.3)
+				} else {
+					values[i] = Lerp(values[i], float64(newValues[i]), INTERPOLATION_AMOUNT)
+				}
+				// indexNorm := float64(i) / float64(len(values))
+				// heightMod := math.Cos((float64(indexNorm)*3.14*2.0)+3.14)*0.5 + 0.5
+				// indexNorm = indexNorm*2.0 - 1.0
+				// valueNorm *= 1.0 - math.Abs(indexNorm)
+				valueNorm = valueNorm * valueNorm
+				// valueNorm *= heightMod
+				// valueNorm = easeInOutCubic(float64(valueNorm))
+				barArrIndex := int(valueNorm * (float64(len(bars)) - 0.001))
+				fmt.Print(bars[barArrIndex])
 			}
-
-			// indexNorm := float64(i) / float64(len(values))
-			// heightMod := math.Cos((float64(indexNorm)*3.14*2.0)+3.14)*0.5 + 0.5
-			// indexNorm = indexNorm*2.0 - 1.0
-
-			// valueNorm *= 1.0 - math.Abs(indexNorm)
-
-			valueNorm = valueNorm * valueNorm
-			// valueNorm *= heightMod
-			// valueNorm = easeInOutCubic(float64(valueNorm))
-			barArrIndex := int(valueNorm * (float64(len(bars)) - 0.001))
-			fmt.Print(bars[barArrIndex])
 		}
 		fmt.Println()
 
@@ -135,16 +142,26 @@ func loop(reader io.ReadCloser, bars []string) {
 // cava -p "/home/mlpx/.config/cava/waybar_raw.conf"
 func main() {
 
+	args := os.Args[1:]
+	var opts CmdLineOptions
+
+	for _, arg := range args {
+		switch arg {
+		case "debug":
+			opts.debug = true
+		}
+	}
+
 	bars := []string{
-		" ",
-		"▁",
-		"▂",
-		"▃",
-		"▄",
-		"▅",
-		"▆",
-		"▇",
-		"█",
+		"   ",
+		" ▁ ",
+		" ▂ ",
+		" ▃ ",
+		" ▄ ",
+		" ▅ ",
+		" ▆ ",
+		" ▇ ",
+		" █ ",
 	}
 
 	cmd := exec.Command("cava", "-p", "/home/mlpx/.config/hypr/waybar/cava_waybar.conf")
@@ -159,5 +176,5 @@ func main() {
 		return
 	}
 
-	loop(pipe, bars)
+	loop(pipe, bars, opts)
 }
