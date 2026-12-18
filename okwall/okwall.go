@@ -1,0 +1,382 @@
+package main
+
+import (
+	"fmt"
+	"image"
+	"sort"
+	"strconv"
+	"strings"
+
+	// important so, else decode fails
+	"image/color"
+	_ "image/jpeg"
+	_ "image/png"
+	"os"
+
+	"github.com/crazy3lf/colorconv"
+)
+
+// uint32 representing #00rrggbb
+type hex uint32
+
+func hexToRgb255(c hex) (uint8, uint8, uint8) {
+	return uint8(c >> 16), uint8(c >> 8), uint8(c)
+}
+
+type CommandLineOptions struct {
+	filePath        string
+	lightnessWeight float64
+}
+
+func readImage(opts CommandLineOptions) image.Image {
+	f, err := os.Open(opts.filePath)
+	if err != nil {
+		fmt.Println(err)
+		panic(err)
+	}
+
+	image, _, err := image.Decode(f)
+	if err != nil {
+		fmt.Println(err)
+		panic(err)
+	}
+
+	return image
+}
+
+func colorToHex(color color.Color) hex {
+	r, g, b, _ := color.RGBA()
+	// fmt.Printf("R%f\nG%f\nB%f\n", float32(r)/65535.0*255.0, float32(g)/65535.0*255.0, float32(b)/65535.0*255.0)
+	// (col >> 8 for 65535 to 255 range conv) << (4 * x) for placing in hex sequence (#xx(xx)xx)
+	r = r >> 8 << 16
+	g = g >> 8 << 8
+	b = b >> 8 << 0
+
+	// fmt.Printf("#%x\n", r+g+b)
+	return hex(r + g + b)
+}
+
+func getAnsiiColorSequence(color hex) string {
+	r, g, b := hexToRgb255(color)
+	return fmt.Sprintf("\033[38;2;%d;%d;%dm", r, g, b)
+}
+
+func getAnsiiTerminator() string {
+	return "\033[0m"
+}
+
+func getImageColorsALL(image image.Image) map[hex]int {
+	m := make(map[hex]int)
+
+	bounds := image.Bounds()
+	for x := bounds.Min.X; x < bounds.Max.X; x++ {
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			hex := colorToHex(image.At(x, y))
+			m[hex]++
+		}
+	}
+
+	return m
+}
+
+func sortImageColors(colormap map[hex]int, opts CommandLineOptions) []hex {
+	// sort keys/colors by some thing digga IDK
+	colors := make([]hex, len(colormap))
+	i := 0
+	for k := range colormap {
+		colors[i] = k
+		i++
+	}
+	sort.SliceStable(colors, func(i, j int) bool {
+		_, sI, lI := colorconv.RGBToHSL(hexToRgb255(colors[i]))
+		_, sJ, lJ := colorconv.RGBToHSL(hexToRgb255(colors[j]))
+		compI := sI + lI*opts.lightnessWeight
+		compJ := sJ + lJ*opts.lightnessWeight
+		if compI == compJ {
+			return colors[i] < colors[j]
+		} else {
+			return compI < compJ
+		}
+	})
+	return colors
+}
+
+// returns (foreground [hex], background [hex])
+func getForegroundAndBackgroundColors(palette []hex) (hex, hex) {
+	var backgroundColor hex
+	var foregroundColor hex
+	_, _, darkestL := colorconv.RGBToHSL(255, 255, 255)
+	_, _, brightestL := colorconv.RGBToHSL(hexToRgb255(0x00000000))
+	for _, c := range palette {
+		_, _, cL := colorconv.RGBToHSL(hexToRgb255(c))
+		if cL < darkestL {
+			darkestL = cL
+			backgroundColor = c
+		}
+		if cL > brightestL {
+			brightestL = cL
+			foregroundColor = c
+		}
+	}
+
+	{
+		dH, dS, dL := colorconv.RGBToHSL(hexToRgb255(backgroundColor))
+		if dL > 0.2 {
+			dL = 0.2
+		}
+		dC, err := colorconv.HSLToColor(dH, dS, dL)
+		if err != nil {
+			fmt.Println(err)
+			panic(err)
+		}
+		backgroundColor = colorToHex(dC)
+
+		bH, bS, bL := colorconv.RGBToHSL(hexToRgb255(foregroundColor))
+		if bL < 0.8 {
+			bL = 0.8
+		}
+		bC, err := colorconv.HSLToColor(bH, bS, bL)
+		if err != nil {
+			fmt.Println(err)
+			panic(err)
+		}
+		foregroundColor = colorToHex(bC)
+	}
+
+	return foregroundColor, backgroundColor
+}
+
+// palette -> 0..steps - 1 --- colors, after that background, foreground
+func generateColorPalette(colors []hex) []hex {
+
+	// bounds := image.Bounds()
+
+	// fmt.Printf("Image Size:			%dpx x %dpx = %dpx\n", bounds.Max.X, bounds.Max.Y, bounds.Max.X*bounds.Max.Y)
+	// fmt.Printf("Total Pixels processed:		%dpx\n", bounds.Max.X*bounds.Max.Y)
+	fmt.Printf("Number of individual colors:	%d\n", len(colors))
+
+	steps := 8
+	palette := make([]hex, steps)
+	pi := 0
+	for i := 0; i < len(colors); i += len(colors) / (steps - 1) {
+		k := colors[i]
+		palette[pi] = k
+		pi++
+
+		// fmt.Printf("%s #%x appeared %d times\n", getAnsiiColorSequence(k)+"█"+getAnsiiTerminator(), k, m[k])
+	}
+
+	foregroundColor, backgroundColor := getForegroundAndBackgroundColors(palette)
+	palette = append(palette, backgroundColor)
+	palette = append(palette, foregroundColor)
+
+	fmt.Println()
+	fmt.Println("generated Color palette")
+	for i, c := range palette {
+		if i == len(palette)-2 {
+			fmt.Printf("  | ")
+		}
+		fmt.Printf(" %s ", getAnsiiColorSequence(c)+""+getAnsiiTerminator())
+	}
+	fmt.Printf("\n")
+	fmt.Println()
+
+	return palette
+}
+
+// [colors-kitty.conf] format example
+// foreground   #d9acb4
+// background   #0A030B
+// cursor       #d9acb4
+//
+// color0       #0A030B
+// color8       #97787d
+// color1       #4C1A43
+// color9       #4C1A43
+// color2       #592346
+// color10      #592346
+// color3       #6D2F4E
+// color11      #6D2F4E
+// color4       #7C3463
+// color12      #7C3463
+// color5       #863D59
+// color13      #863D59
+// color6       #9B4B61
+// color14      #9B4B61
+// color7       #d9acb4
+// color15      #d9acb4
+func writeKittyFile(palette []hex) {
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	filePath := cacheDir + "/wal/colors-kitty.conf"
+	f, err := os.Create(filePath)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer f.Close()
+
+	str := ""
+	str += fmt.Sprintf("foreground   #%s\n", fmt.Sprintf("%06x", palette[9]))
+	str += fmt.Sprintf("background   #%s\n", fmt.Sprintf("%06x", palette[8]))
+	str += fmt.Sprintf("cursor       #%s\n", fmt.Sprintf("%06x", palette[9]))
+	str += "\n"
+	str += fmt.Sprintf("color0       #%s\n", fmt.Sprintf("%06x", palette[0]))
+	str += fmt.Sprintf("color8       #%s\n", fmt.Sprintf("%06x", palette[0]))
+	str += fmt.Sprintf("color1       #%s\n", fmt.Sprintf("%06x", palette[1]))
+	str += fmt.Sprintf("color9       #%s\n", fmt.Sprintf("%06x", palette[1]))
+	str += fmt.Sprintf("color2       #%s\n", fmt.Sprintf("%06x", palette[2]))
+	str += fmt.Sprintf("color10      #%s\n", fmt.Sprintf("%06x", palette[2]))
+	str += fmt.Sprintf("color3       #%s\n", fmt.Sprintf("%06x", palette[3]))
+	str += fmt.Sprintf("color11      #%s\n", fmt.Sprintf("%06x", palette[3]))
+	str += fmt.Sprintf("color4       #%s\n", fmt.Sprintf("%06x", palette[4]))
+	str += fmt.Sprintf("color12      #%s\n", fmt.Sprintf("%06x", palette[4]))
+	str += fmt.Sprintf("color5       #%s\n", fmt.Sprintf("%06x", palette[5]))
+	str += fmt.Sprintf("color13      #%s\n", fmt.Sprintf("%06x", palette[5]))
+	str += fmt.Sprintf("color6       #%s\n", fmt.Sprintf("%06x", palette[6]))
+	str += fmt.Sprintf("color14      #%s\n", fmt.Sprintf("%06x", palette[6]))
+	str += fmt.Sprintf("color7       #%s\n", fmt.Sprintf("%06x", palette[7]))
+	str += fmt.Sprintf("color15      #%s\n", fmt.Sprintf("%06x", palette[7]))
+
+	numBytes, err := f.Write([]byte(str))
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Printf("Wrote %d Bytes to: %s\n", numBytes, filePath)
+}
+
+// [colors-waybar.css] format example
+// @define-color foreground #bca7a8;
+// @define-color background #090606;
+// @define-color cursor #bca7a8;
+//
+// @define-color color0 #090606;
+// @define-color color1 #463739;
+// @define-color color2 #69272F;
+// @define-color color3 #53433C;
+// @define-color color4 #4C3D42;
+// @define-color color5 #4C4445;
+// @define-color color6 #706261;
+// @define-color color7 #bca7a8;
+// @define-color color8 #837475;
+// @define-color color9 #463739;
+// @define-color color10 #69272F;
+// @define-color color11 #53433C;
+// @define-color color12 #4C3D42;
+// @define-color color13 #4C4445;
+// @define-color color14 #706261;
+// @define-color color15 #bca7a8;
+func writeWaybarFile(palette []hex) {
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	filePath := cacheDir + "/wal/colors-waybar.css"
+	f, err := os.Create(filePath)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer f.Close()
+
+	str := ""
+	str += fmt.Sprintf("@define-color foreground #%s;\n", fmt.Sprintf("%06x", palette[9]))
+	str += fmt.Sprintf("@define-color background #%s;\n", fmt.Sprintf("%06x", palette[8]))
+	str += fmt.Sprintf("@define-color cursor #%s;\n", fmt.Sprintf("%06x", palette[9]))
+
+	str += "\n"
+	str += fmt.Sprintf("@define-color color0 #%s;\n", fmt.Sprintf("%06x", palette[0]))
+	str += fmt.Sprintf("@define-color color1 #%s;\n", fmt.Sprintf("%06x", palette[1]))
+	str += fmt.Sprintf("@define-color color2 #%s;\n", fmt.Sprintf("%06x", palette[2]))
+	str += fmt.Sprintf("@define-color color3 #%s;\n", fmt.Sprintf("%06x", palette[3]))
+	str += fmt.Sprintf("@define-color color4 #%s;\n", fmt.Sprintf("%06x", palette[4]))
+	str += fmt.Sprintf("@define-color color5 #%s;\n", fmt.Sprintf("%06x", palette[5]))
+	str += fmt.Sprintf("@define-color color6 #%s;\n", fmt.Sprintf("%06x", palette[6]))
+	str += fmt.Sprintf("@define-color color7 #%s;\n", fmt.Sprintf("%06x", palette[7]))
+	str += fmt.Sprintf("@define-color color8 #%s;\n", fmt.Sprintf("%06x", palette[0]))
+	str += fmt.Sprintf("@define-color color9 #%s;\n", fmt.Sprintf("%06x", palette[1]))
+	str += fmt.Sprintf("@define-color color10 #%s;\n", fmt.Sprintf("%06x", palette[2]))
+	str += fmt.Sprintf("@define-color color11 #%s;\n", fmt.Sprintf("%06x", palette[3]))
+	str += fmt.Sprintf("@define-color color12 #%s;\n", fmt.Sprintf("%06x", palette[4]))
+	str += fmt.Sprintf("@define-color color13 #%s;\n", fmt.Sprintf("%06x", palette[5]))
+	str += fmt.Sprintf("@define-color color14 #%s;\n", fmt.Sprintf("%06x", palette[6]))
+	str += fmt.Sprintf("@define-color color15 #%s;\n", fmt.Sprintf("%06x", palette[7]))
+
+	numBytes, err := f.Write([]byte(str))
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Printf("Wrote %d Bytes to: %s\n", numBytes, filePath)
+}
+
+func writeConfigFiles(palette []hex) {
+	writeKittyFile(palette)
+	writeWaybarFile(palette)
+}
+
+func getDefaultOpts() CommandLineOptions {
+	var opts CommandLineOptions
+	opts.filePath = ""
+	opts.lightnessWeight = 1.0
+	return opts
+}
+
+func cliPrintHelpText() {
+	fmt.Println("okwall, an ok wallpaper color extraction utility")
+	fmt.Println("")
+	fmt.Println("usage:	okwall -x=6.7 -y=1.337 -z=0.0 [path to image]")
+	fmt.Println("")
+	fmt.Println("valid options:")
+	fmt.Println("-w		set weight of pixel lightness in palette calculation")
+	fmt.Println("		greater means output is more focused on lightness")
+	fmt.Println("		smaller means output is more focused on saturation")
+	fmt.Printf("		default: %f, meaning equal lightness and saturation weighting\n", getDefaultOpts().lightnessWeight)
+}
+
+func cliPrepOpts() (CommandLineOptions, bool) {
+	args := os.Args[1:]
+	opts := getDefaultOpts()
+
+	for _, arg := range args {
+		switch arg {
+		default:
+			opts.filePath = arg
+		}
+
+		if strings.Contains(arg, "-w=") {
+			f, err := strconv.ParseFloat(arg[3:], 64)
+			if err != nil {
+				fmt.Println(err)
+				return opts, false
+			}
+			opts.lightnessWeight = f
+		}
+	}
+
+	if opts.filePath == "" {
+		return opts, false
+	}
+
+	return opts, true
+}
+
+func main() {
+	opts, valid := cliPrepOpts()
+	if !valid {
+		cliPrintHelpText()
+		return
+	}
+
+	image := readImage(opts)
+	colorMap := getImageColorsALL(image)
+	colors := sortImageColors(colorMap, opts)
+	palette := generateColorPalette(colors)
+	writeConfigFiles(palette)
+}

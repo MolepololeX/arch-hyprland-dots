@@ -4,6 +4,7 @@ WALLPAPER_DIR="$HOME/wallpapers/used"
 CURRENT_WALL=$(awww query | grep --max-count=1 -o "/.*")
 WALLPAPER=$(find "$WALLPAPER_DIR" -type f ! -wholename "$CURRENT_WALL" | shuf -n 1)
 
+
 awww img "$WALLPAPER" \
     --transition-type grow \
     --transition-pos 0.8,0.3 \
@@ -12,7 +13,10 @@ awww img "$WALLPAPER" \
     # --filter Nearest
 
 # NOTE: wpg includes wal generation
-wpg -s "$WALLPAPER"
+# wpg -s "$WALLPAPER"
+
+# INFO : IMAGINE MAN CHECKT OB IN DER HYPRLAND ENV DER GO/BIN PATH DRINNE IST NOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOORRRRRRRRRRRRRRRRRR
+$HOME/go/bin/okwall $WALLPAPER
 
 # prep colors for hyprland usage, is probably broken by now
 sed -i -e 's/^/$/' ~/.cache/wal/colors-oomox

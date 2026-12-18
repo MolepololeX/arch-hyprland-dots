@@ -87,6 +87,8 @@ hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(snap))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(lock))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+-- NOTE: BITTE IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMER DEN OUTPUT VON STDERR UND STDOUT DES SCRIPTS LOGGEN WENN MAN KEINE AHNUNG HAT DAMIT MAN SIEHT DASS MAN VERGESSEN HAT DINGE ZUM PATH ZU ADDEN
+-- hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("/home/mlpx/.config/hypr/randwall.sh &> /home/mlpx/proj/goutils/okwall/log.log"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("/home/mlpx/.config/hypr/randwall.sh"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("/home/mlpx/.config/hypr/setwall.sh"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("waybar"))
@@ -194,7 +196,7 @@ hl.config({
 	},
 
 	misc = {
-		force_default_wallpaper = 0,  -- Set to 0 or 1 to disable the anime mascot wallpapers
+		force_default_wallpaper = 0, -- Set to 0 or 1 to disable the anime mascot wallpapers
 		disable_hyprland_logo = true, -- If true disables the random hyprland logo / anime girl background. :(
 	},
 	--############
