@@ -6,18 +6,19 @@
     // "height": 250, // Waybar height (to be removed for auto height)
     // "width": 1280, // Waybar width
     "exclusive" : true,
-    "spacing": 32, // Gaps between modules (4px)
+    // "spacing": 32, // Gaps between modules (4px)
+    "spacing": 8, // Gaps between modules (4px)
     "modules-left": [
         "hyprland/workspaces"
     ],
     "modules-center": [
-        "battery",
-        // "backlight"
         "custom/cava",
         "mpris",
         "custom/cava"
     ],
     "modules-right": [
+        "backlight",
+        "battery",
         "tray",
         "pulseaudio",
         "network",
