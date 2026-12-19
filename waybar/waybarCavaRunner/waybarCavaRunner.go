@@ -164,7 +164,12 @@ func main() {
 		" █ ",
 	}
 
-	cmd := exec.Command("cava", "-p", "/home/mlpx/.config/hypr/waybar/cava_waybar.conf")
+	confdir, err := os.UserConfigDir()
+	if err != nil {
+		println(err)
+		return
+	}
+	cmd := exec.Command("cava", "-p", confdir+"/hypr/waybar/cava_waybar.conf")
 	pipe, err := cmd.StdoutPipe()
 	if err != nil {
 		fmt.Println(err)

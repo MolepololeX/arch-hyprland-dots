@@ -1,9 +1,28 @@
 #!/usr/bin/env bash
 
-WALLPAPER_DIR="$HOME/wallpapers/used"
-CURRENT_WALL=$(awww query | grep --max-count=1 -o "/.*")
-WALLPAPER=$(find "$WALLPAPER_DIR" -type f ! -wholename "$CURRENT_WALL" | shuf -n 1)
+WALLPAPER_DIR=$1
 
+if [[ -d "$WALLPAPER_DIR" ]]; then
+
+    CURRENT_WALL=$(awww query | grep --max-count=1 -o "/.*")
+    # WALLPAPER=$(find "$WALLPAPER_DIR" -type f ! -wholename "$CURRENT_WALL" | shuf -n 1)
+    WALLPAPER=$(find "$WALLPAPER_DIR" -type f ! -wholename "$CURRENT_WALL" -exec file --mime-type {} \+ | awk -F: '{if ($2 ~/image\//) print $1}' | shuf -n 1)
+    echo "WALLPAPER: $WALLPAPER"
+    if [[ ! -f "$WALLPAPER" ]]; then
+        echo "no wallpaper found in given directory"
+        exit 1
+    fi
+
+else 
+
+    if [[ -f "$WALLPAPER_DIR" ]]; then
+        WALLPAPER=$WALLPAPER_DIR
+    else
+        echo "given directory or file not found"
+        exit 1
+    fi
+
+fi
 
 awww img "$WALLPAPER" \
     --transition-type grow \
@@ -22,5 +41,5 @@ echo "RUNNING OKWALL->"
 $HOME/go/bin/okwall -ok $WALLPAPER
 
 # prep colors for hyprland usage, is probably broken by now
-sed -i -e 's/^/$/' ~/.cache/wal/colors-oomox
-cp ~/.cache/wal/colors-oomox ~/.config/hypr/colors.conf
+# sed -i -e 's/^/$/' ~/.cache/wal/colors-oomox
+# cp ~/.cache/wal/colors-oomox ~/.config/hypr/colors.conf
