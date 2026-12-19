@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"image"
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -31,15 +32,28 @@ const (
 
 // uint32 representing #00rrggbb
 type hex uint32
+type vec3 struct {
+	x float64
+	y float64
+	z float64
+}
+type lab struct {
+	l float64
+	a float64
+	b float64
+}
 
 func hexToRgb255(c hex) (uint8, uint8, uint8) {
 	return uint8(c >> 16), uint8(c >> 8), uint8(c)
 }
 
 type CommandLineOptions struct {
-	filePath         string
-	lightnessWeight  float64
-	downsampleFactor int
+	filePath            string
+	lightnessWeight     float64
+	downsampleFactor    int
+	foregroundLightness float64
+	backgroundLightness float64
+	useoklab            bool
 }
 
 func readImage(opts CommandLineOptions) image.Image {
@@ -94,6 +108,34 @@ func getImageColorsALL(image image.Image, opts CommandLineOptions) map[hex]int {
 	return m
 }
 
+func linearSrgbToOklab(c vec3) lab {
+	l := 0.4122214708*c.x + 0.5363325363*c.y + 0.0514459929*c.z
+	m := 0.2119034982*c.x + 0.6806995451*c.y + 0.1073969566*c.z
+	s := 0.0883024619*c.x + 0.2817188376*c.y + 0.6299787005*c.z
+
+	l_ := math.Pow(l, 1.0/3.0)
+	m_ := math.Pow(m, 1.0/3.0)
+	s_ := math.Pow(s, 1.0/3.0)
+
+	return lab{
+		0.2104542553*l_ + 0.7936177850*m_ - 0.0040720468*s_,
+		1.9779984951*l_ - 2.4285922050*m_ + 0.4505937099*s_,
+		0.0259040371*l_ + 0.7827717662*m_ - 0.8086757660*s_,
+	}
+}
+
+func oklabGetChroma(lab lab) float64 {
+	return math.Sqrt(lab.a*lab.a + lab.b*lab.b)
+}
+
+func rgb255toLinear(r uint8, g uint8, b uint8) vec3 {
+	var rgb vec3
+	rgb.x = math.Pow(float64(r), 2.2)
+	rgb.y = math.Pow(float64(g), 2.2)
+	rgb.z = math.Pow(float64(b), 2.2)
+	return rgb
+}
+
 func sortImageColors(colormap map[hex]int, opts CommandLineOptions) []hex {
 	// sort keys/colors by some thing digga IDK
 	colors := make([]hex, len(colormap))
@@ -102,43 +144,63 @@ func sortImageColors(colormap map[hex]int, opts CommandLineOptions) []hex {
 		colors[i] = k
 		i++
 	}
-	sort.SliceStable(colors, func(i, j int) bool {
-		_, sI, lI := colorconv.RGBToHSL(hexToRgb255(colors[i]))
-		_, sJ, lJ := colorconv.RGBToHSL(hexToRgb255(colors[j]))
-		compI := sI + lI*opts.lightnessWeight
-		compJ := sJ + lJ*opts.lightnessWeight
-		if compI == compJ {
-			return colors[i] < colors[j]
-		} else {
-			return compI < compJ
-		}
-	})
+
+	if opts.useoklab {
+		sort.SliceStable(colors, func(i, j int) bool {
+			labI := linearSrgbToOklab(rgb255toLinear(hexToRgb255(colors[i])))
+			cI := oklabGetChroma(labI)
+			labJ := linearSrgbToOklab(rgb255toLinear(hexToRgb255(colors[j])))
+			cJ := oklabGetChroma(labJ)
+			compI := cI + labI.l*opts.lightnessWeight
+			compJ := cJ + labJ.l*opts.lightnessWeight
+			if compI == compJ {
+				return colors[i] < colors[j]
+			} else {
+				return compI < compJ
+			}
+		})
+	} else {
+		sort.SliceStable(colors, func(i, j int) bool {
+			_, sI, lI := colorconv.RGBToHSL(hexToRgb255(colors[i]))
+			_, sJ, lJ := colorconv.RGBToHSL(hexToRgb255(colors[j]))
+			compI := sI + lI*opts.lightnessWeight
+			compJ := sJ + lJ*opts.lightnessWeight
+			if compI == compJ {
+				return colors[i] < colors[j]
+			} else {
+				return compI < compJ
+			}
+		})
+	}
+
 	return colors
 }
 
 // returns (foreground [hex], background [hex])
-func getForegroundAndBackgroundColors(palette []hex) (hex, hex) {
-	var backgroundColor hex
-	var foregroundColor hex
-	_, _, darkestL := colorconv.RGBToHSL(255, 255, 255)
-	_, _, brightestL := colorconv.RGBToHSL(hexToRgb255(0x00000000))
-	for _, c := range palette {
-		_, _, cL := colorconv.RGBToHSL(hexToRgb255(c))
-		if cL < darkestL {
-			darkestL = cL
-			backgroundColor = c
-		}
-		if cL > brightestL {
-			brightestL = cL
-			foregroundColor = c
-		}
-	}
+func getForegroundAndBackgroundColors(palette []hex, opts CommandLineOptions) (hex, hex) {
+	// var backgroundColor hex
+	// var foregroundColor hex
+	// _, _, darkestL := colorconv.RGBToHSL(255, 255, 255)
+	// _, _, brightestL := colorconv.RGBToHSL(hexToRgb255(0x00000000))
+	// for _, c := range palette {
+	// 	_, _, cL := colorconv.RGBToHSL(hexToRgb255(c))
+	// 	if cL < darkestL {
+	// 		darkestL = cL
+	// 		backgroundColor = c
+	// 	}
+	// 	if cL > brightestL {
+	// 		brightestL = cL
+	// 		foregroundColor = c
+	// 	}
+	// }
+	backgroundColor := palette[1]
+	foregroundColor := palette[6]
 
 	{
 		dH, dS, dL := colorconv.RGBToHSL(hexToRgb255(backgroundColor))
-		if dL > 0.2 {
-			dL = 0.2
-		}
+		// if dL > 0.05 {
+		dL = opts.backgroundLightness
+		// }
 		dC, err := colorconv.HSLToColor(dH, dS, dL)
 		if err != nil {
 			fmt.Println(err)
@@ -147,9 +209,9 @@ func getForegroundAndBackgroundColors(palette []hex) (hex, hex) {
 		backgroundColor = colorToHex(dC)
 
 		bH, bS, bL := colorconv.RGBToHSL(hexToRgb255(foregroundColor))
-		if bL < 0.8 {
-			bL = 0.8
-		}
+		// if bL < opts. {
+		bL = opts.foregroundLightness
+		// }
 		bC, err := colorconv.HSLToColor(bH, bS, bL)
 		if err != nil {
 			fmt.Println(err)
@@ -162,7 +224,7 @@ func getForegroundAndBackgroundColors(palette []hex) (hex, hex) {
 }
 
 // palette -> 0..steps - 1 --- colors, after that background, foreground
-func generateColorPalette(colors []hex) []hex {
+func generateColorPalette(colors []hex, opts CommandLineOptions) []hex {
 
 	// bounds := image.Bounds()
 
@@ -181,7 +243,7 @@ func generateColorPalette(colors []hex) []hex {
 		// fmt.Printf("%s #%x appeared %d times\n", getAnsiiColorSequence(k)+"█"+getAnsiiTerminator(), k, m[k])
 	}
 
-	foregroundColor, backgroundColor := getForegroundAndBackgroundColors(palette)
+	foregroundColor, backgroundColor := getForegroundAndBackgroundColors(palette, opts)
 	palette = append(palette, backgroundColor)
 	palette = append(palette, foregroundColor)
 
@@ -507,36 +569,47 @@ func writeConfigFiles(palette []hex) {
 	writeSpicetifyFile(palette)
 }
 
-func getDefaultOpts() CommandLineOptions {
+func cli_opts_get_default() CommandLineOptions {
 	var opts CommandLineOptions
 	opts.filePath = ""
 	opts.lightnessWeight = 1.0
 	opts.downsampleFactor = 1
+	opts.backgroundLightness = 0.05
+	opts.foregroundLightness = 0.95
+	opts.useoklab = false
 	return opts
 }
 
 func cliPrintHelpText() {
+	opts := cli_opts_get_default()
+
 	fmt.Println("okwall, an ok wallpaper color extraction utility")
 	fmt.Println("")
-	fmt.Println("usage:	okwall -x=6.7 -y=1.337 -z=0.0 [path to image]")
+	fmt.Println("usage:	okwall [options] [path to image]")
 	fmt.Println("")
-	fmt.Println("valid options:")
-	fmt.Println("-w		set weight of pixel lightness in palette calculation")
+	fmt.Println("valid options + defaults:")
+	fmt.Printf("-w=%f	set weight of pixel lightness in palette calculation\n", opts.lightnessWeight)
 	fmt.Println("		greater means output is more focused on lightness")
 	fmt.Println("		smaller means output is more focused on saturation")
-	fmt.Printf("		default: %f, meaning equal lightness and saturation weighting\n", getDefaultOpts().lightnessWeight)
-	fmt.Println("-d		sets the downsample factor to a fixed amount (e.g 2, 4, 5)")
+	fmt.Printf("-d=%d		sets the downsample factor to a fixed amount (e.g 2, 4, 5)\n", opts.downsampleFactor)
 	fmt.Println("		currently only destroys highlight colors for better performance")
+	fmt.Printf("-fg=%f	lightness of the picked forground\n", opts.foregroundLightness)
+	fmt.Printf("-bg=%f	lightness of the picked background\n", opts.backgroundLightness)
+	fmt.Println("-ok		default off, if given uses oklab for color picking logic")
 }
 
-func cliPrepOpts() (CommandLineOptions, bool) {
+func cli_opts_prepare() (CommandLineOptions, bool) {
 	args := os.Args[1:]
-	opts := getDefaultOpts()
+	opts := cli_opts_get_default()
 
 	for _, arg := range args {
 		switch arg {
 		default:
 			opts.filePath = arg
+		}
+
+		if strings.Contains(arg, "-ok") {
+			opts.useoklab = true
 		}
 
 		if strings.Contains(arg, "-w=") {
@@ -546,6 +619,24 @@ func cliPrepOpts() (CommandLineOptions, bool) {
 				return opts, false
 			}
 			opts.lightnessWeight = f
+		}
+
+		if strings.Contains(arg, "-fg=") {
+			f, err := strconv.ParseFloat(arg[4:], 64)
+			if err != nil {
+				fmt.Println(err)
+				return opts, false
+			}
+			opts.foregroundLightness = f
+		}
+
+		if strings.Contains(arg, "-bg=") {
+			f, err := strconv.ParseFloat(arg[4:], 64)
+			if err != nil {
+				fmt.Println(err)
+				return opts, false
+			}
+			opts.backgroundLightness = f
 		}
 
 		if strings.Contains(arg, "-d=") {
@@ -566,7 +657,7 @@ func cliPrepOpts() (CommandLineOptions, bool) {
 }
 
 func main() {
-	opts, valid := cliPrepOpts()
+	opts, valid := cli_opts_prepare()
 	if !valid {
 		cliPrintHelpText()
 		return
@@ -575,6 +666,6 @@ func main() {
 	image := readImage(opts)
 	colorMap := getImageColorsALL(image, opts)
 	colors := sortImageColors(colorMap, opts)
-	palette := generateColorPalette(colors)
+	palette := generateColorPalette(colors, opts)
 	writeConfigFiles(palette)
 }
