@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	// important so, else decode fails
 	"image/color"
@@ -664,6 +665,10 @@ func cli_opts_prepare() (cli_opts, bool) {
 	return opts, true
 }
 
+func ansii_print_info_ln(s string) {
+	fmt.Printf(ansii_get_color_sequence(0x0055FF55)+"%s\n"+ansii_get_terminator(), s)
+}
+
 func main() {
 	opts, valid := cli_opts_prepare()
 	if !valid {
@@ -671,9 +676,28 @@ func main() {
 		return
 	}
 
+	// start := time.Now()
 	image := image_read(opts)
+	// ansii_print_info_ln("-> image_read")
+	// ansii_print_info_ln(fmt.Sprintf("-> %dms", time.Since(start).Milliseconds()))
+
+	// start = time.Now()
 	colormap := image_get_colormap(image, opts)
+	// ansii_print_info_ln("-> image_get_colormap")
+	// ansii_print_info_ln(fmt.Sprintf("-> %dms", time.Since(start).Milliseconds()))
+
+	start := time.Now()
 	colors := colormap_sort(colormap, opts)
+	ansii_print_info_ln("-> colormap_sort")
+	ansii_print_info_ln(fmt.Sprintf("-> %dms", time.Since(start).Milliseconds()))
+
+	// start = time.Now()
 	palette := colors_generate_palette(colors, opts)
+	// ansii_print_info_ln("-> colors_generate_palette")
+	// ansii_print_info_ln(fmt.Sprintf("-> %dms", time.Since(start).Milliseconds()))
+
+	// start = time.Now()
 	config_write_files(palette)
+	// ansii_print_info_ln("-> config_write_files")
+	// ansii_print_info_ln(fmt.Sprintf("-> %dms", time.Since(start).Milliseconds()))
 }
