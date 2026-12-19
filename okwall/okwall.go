@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"image"
 	"math"
+	"os/exec"
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 
 	// important so, else decode fails
 	"image/color"
@@ -670,10 +670,63 @@ func ansii_print_info_ln(s string) {
 	fmt.Printf(ansii_get_color_sequence(0x0055FF55)+"%s\n"+ansii_get_terminator(), s)
 }
 
+func config_load_cache(cachedirname string) {
+	//TODO:
+}
+
+func image_get_hash(imagepath string) string {
+	hashcmd := exec.Command("sha256sum", imagepath)
+	imagehashbytes, err := hashcmd.Output()
+	if err != nil {
+		println(err)
+		return "67"
+	}
+	imagehash := string(imagehashbytes)
+	imagehash = strings.Split(imagehash, " ")[0]
+	return imagehash
+}
+
+func config_check_cache(opts cli_opts) (string, bool) {
+
+	imagehash := image_get_hash(opts.filePath)
+
+	cachedir, err := os.UserCacheDir()
+	if err != nil {
+		println(err)
+		return "", false
+	}
+
+	cachedir += "/okwall"
+	fmt.Printf("trying to read cache from: %s\n", cachedir)
+	//TODO: create okwall cache dir of not there
+	direntries, err := os.ReadDir(cachedir)
+	if err != nil {
+		println(err)
+		return "", false
+	}
+
+	for _, d := range direntries {
+		if d.Name() == imagehash {
+			return imagehash, true
+		}
+	}
+
+	fmt.Println("found no cache for the given image...")
+	return "", false
+}
+
 func main() {
 	opts, valid := cli_opts_prepare()
 	if !valid {
 		cli_print_helptext()
+		return
+	}
+
+	// don't process 40 million pixels again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again danke
+
+	cache, iscached := config_check_cache(opts)
+	if iscached {
+		config_load_cache(cache)
 		return
 	}
 
@@ -687,10 +740,10 @@ func main() {
 	// ansii_print_info_ln("-> image_get_colormap")
 	// ansii_print_info_ln(fmt.Sprintf("-> %dms", time.Since(start).Milliseconds()))
 
-	start := time.Now()
+	// start := time.Now()
 	colors := colormap_sort(colormap, opts)
-	ansii_print_info_ln("-> colormap_sort")
-	ansii_print_info_ln(fmt.Sprintf("-> %dms", time.Since(start).Milliseconds()))
+	// ansii_print_info_ln("-> colormap_sort")
+	// ansii_print_info_ln(fmt.Sprintf("-> %dms", time.Since(start).Milliseconds()))
 
 	// start = time.Now()
 	palette := colors_generate_palette(colors, opts)
