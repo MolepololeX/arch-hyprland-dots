@@ -14,6 +14,8 @@ window#waybar {
 
     transition-property: background-color;
     transition-duration: .5s;
+    transition-property: color;
+    transition-duration: .5s;
 
     /* border-bottom: 1px solid #181825; */
     /* border-radius: 50px; */
@@ -25,6 +27,7 @@ window#waybar {
     margin-left: 45px;
     /* background: @color1; */
     /* border-radius: 50px; */
+
 }
 
 #workspaces * {
@@ -39,6 +42,11 @@ window#waybar {
     color: @foreground;
     margin: 4px 8px;
     padding: 0px 0px;
+
+    transition-property: background-color;
+    transition-duration: .5s;
+    transition-property: color;
+    transition-duration: .5s;
 }
 
 #workspaces button:hover {
@@ -99,6 +107,11 @@ window#waybar {
     /* border-radius: 50px; */
     margin: 4px 0px;
     padding: 0px 8px;
+
+    transition-property: background-color;
+    transition-duration: .5s;
+    transition-property: color;
+    transition-duration: .5s;
 }
 
 #custom-cava {
