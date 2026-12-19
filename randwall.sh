@@ -16,7 +16,9 @@ awww img "$WALLPAPER" \
 # wpg -s "$WALLPAPER"
 
 # INFO : IMAGINE MAN CHECKT OB IN DER HYPRLAND ENV DER GO/BIN PATH DRINNE IST NOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOORRRRRRRRRRRRRRRRRR
+echo "KILLING ALL INSTANCES OF OKWALL->"
 killall okwall
+echo "RUNNING OKWALL->"
 $HOME/go/bin/okwall -ok $WALLPAPER
 
 # prep colors for hyprland usage, is probably broken by now
