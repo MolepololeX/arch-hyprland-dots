@@ -318,9 +318,57 @@ func writeWaybarFile(palette []hex) {
 	fmt.Printf("Wrote %d Bytes to: %s\n", numBytes, filePath)
 }
 
+// [colors.lua] format example
+// COLORNAME = "#hex"
+func writeHyprlandFile(palette []hex) {
+	cacheDir, err := os.UserConfigDir()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	filePath := cacheDir + "/hypr/colors.lua"
+	f, err := os.Create(filePath)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer f.Close()
+
+	str := ""
+	str += fmt.Sprintf("FOREGROUND = \"#%s\"\n", fmt.Sprintf("%06x", palette[9]))
+	str += fmt.Sprintf("BACKGROUND = \"#%s\"\n", fmt.Sprintf("%06x", palette[8]))
+	str += fmt.Sprintf("CURSOR     = \"#%s\"\n", fmt.Sprintf("%06x", palette[9]))
+	str += "\n"
+	str += fmt.Sprintf("COLOR0     = \"#%s\"\n", fmt.Sprintf("%06x", palette[0]))
+	str += fmt.Sprintf("COLOR1     = \"#%s\"\n", fmt.Sprintf("%06x", palette[1]))
+	str += fmt.Sprintf("COLOR2     = \"#%s\"\n", fmt.Sprintf("%06x", palette[2]))
+	str += fmt.Sprintf("COLOR3     = \"#%s\"\n", fmt.Sprintf("%06x", palette[3]))
+	str += fmt.Sprintf("COLOR4     = \"#%s\"\n", fmt.Sprintf("%06x", palette[4]))
+	str += fmt.Sprintf("COLOR5     = \"#%s\"\n", fmt.Sprintf("%06x", palette[5]))
+	str += fmt.Sprintf("COLOR6     = \"#%s\"\n", fmt.Sprintf("%06x", palette[6]))
+	str += fmt.Sprintf("COLOR7     = \"#%s\"\n", fmt.Sprintf("%06x", palette[7]))
+	str += fmt.Sprintf("COLOR8     = \"#%s\"\n", fmt.Sprintf("%06x", palette[0]))
+	str += fmt.Sprintf("COLOR9     = \"#%s\"\n", fmt.Sprintf("%06x", palette[1]))
+	str += fmt.Sprintf("COLOR10    = \"#%s\"\n", fmt.Sprintf("%06x", palette[2]))
+	str += fmt.Sprintf("COLOR11    = \"#%s\"\n", fmt.Sprintf("%06x", palette[3]))
+	str += fmt.Sprintf("COLOR12    = \"#%s\"\n", fmt.Sprintf("%06x", palette[4]))
+	str += fmt.Sprintf("COLOR13    = \"#%s\"\n", fmt.Sprintf("%06x", palette[5]))
+	str += fmt.Sprintf("COLOR14    = \"#%s\"\n", fmt.Sprintf("%06x", palette[6]))
+	str += fmt.Sprintf("COLOR15    = \"#%s\"\n", fmt.Sprintf("%06x", palette[7]))
+
+	numBytes, err := f.Write([]byte(str))
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Printf("Wrote %d Bytes to: %s\n", numBytes, filePath)
+}
+
 func writeConfigFiles(palette []hex) {
 	writeKittyFile(palette)
 	writeWaybarFile(palette)
+	writeHyprlandFile(palette)
 }
 
 func getDefaultOpts() CommandLineOptions {
