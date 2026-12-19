@@ -576,7 +576,7 @@ func config_write_files(palette []hex) {
 	config_write_kitty_file(palette)
 	config_write_waybar_file(palette)
 	config_write_hyprland_file(palette)
-	config_write_spicetify_file(palette)
+	// config_write_spicetify_file(palette)
 }
 
 func cli_opts_get_default() cli_opts {
@@ -670,8 +670,35 @@ func ansii_print_info_ln(s string) {
 	fmt.Printf(ansii_get_color_sequence(0x0055FF55)+"%s\n"+ansii_get_terminator(), s)
 }
 
-func config_load_cache(cachedirname string) {
-	//TODO:
+func config_load_cache(imagecachedir string) {
+	usrcachedir, err := os.UserCacheDir()
+	if err != nil {
+		println(err)
+		return
+	}
+	userconfdir, err := os.UserConfigDir()
+	if err != nil {
+		println(err)
+		return
+	}
+
+	kittycachepath := imagecachedir + "/colors-kitty.conf"
+	waybarcachepath := imagecachedir + "/colors-waybar.css"
+	hyprcachepath := imagecachedir + "/colors.lua"
+
+	cachedir := usrcachedir + "/wal"
+	confdir := userconfdir + "/hypr"
+	fmt.Printf("copying %s to %s\n", kittycachepath, cachedir)
+	kcp := exec.Command("cp", kittycachepath, cachedir)
+	kcp.Output()
+
+	fmt.Printf("copying %s to %s\n", waybarcachepath, cachedir)
+	wcp := exec.Command("cp", waybarcachepath, cachedir)
+	wcp.Output()
+
+	fmt.Printf("copying %s to %s\n", hyprcachepath, confdir)
+	hcp := exec.Command("cp", hyprcachepath, confdir)
+	hcp.Output()
 }
 
 func image_get_hash(imagepath string) string {
@@ -686,10 +713,8 @@ func image_get_hash(imagepath string) string {
 	return imagehash
 }
 
-func config_check_cache(opts cli_opts) (string, bool) {
-
-	imagehash := image_get_hash(opts.filePath)
-
+// cache_dir_path [string], success [bool]
+func config_check_cache(imagehash string) (string, bool) {
 	cachedir, err := os.UserCacheDir()
 	if err != nil {
 		println(err)
@@ -706,13 +731,48 @@ func config_check_cache(opts cli_opts) (string, bool) {
 	}
 
 	for _, d := range direntries {
+		// fmt.Println(cachedir + "/" + d.Name())
 		if d.Name() == imagehash {
-			return imagehash, true
+			return cachedir + "/" + d.Name(), true
 		}
 	}
 
 	fmt.Println("found no cache for the given image...")
 	return "", false
+}
+
+func config_create_cache(imagehash string) {
+	cachedir, err := os.UserCacheDir()
+	if err != nil {
+		println(err)
+		return
+	}
+	configdir, err := os.UserConfigDir()
+	if err != nil {
+		println(err)
+		return
+	}
+
+	kittycolors := cachedir + "/wal/colors-kitty.conf"
+	waybarcolors := cachedir + "/wal/colors-waybar.css"
+	hyprcolors := configdir + "/hypr/colors.lua"
+
+	cdir := cachedir + "/okwall/" + imagehash
+	fmt.Printf("creating new cache entry at: %s\n", cdir)
+	mkdircmd := exec.Command("mkdir", cdir)
+	mkdircmd.Output()
+
+	fmt.Printf("copying %s to %s\n", kittycolors, cdir)
+	kcp := exec.Command("cp", kittycolors, cdir)
+	kcp.Output()
+
+	fmt.Printf("copying %s to %s\n", waybarcolors, cdir)
+	wcp := exec.Command("cp", waybarcolors, cdir)
+	wcp.Output()
+
+	fmt.Printf("copying %s to %s\n", hyprcolors, cdir)
+	hcp := exec.Command("cp", hyprcolors, cdir)
+	hcp.Output()
 }
 
 func main() {
@@ -724,9 +784,10 @@ func main() {
 
 	// don't process 40 million pixels again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again and again danke
 
-	cache, iscached := config_check_cache(opts)
+	imagehash := image_get_hash(opts.filePath)
+	cachedir, iscached := config_check_cache(imagehash)
 	if iscached {
-		config_load_cache(cache)
+		config_load_cache(cachedir)
 		return
 	}
 
@@ -752,6 +813,7 @@ func main() {
 
 	// start = time.Now()
 	config_write_files(palette)
+	config_create_cache(imagehash)
 	// ansii_print_info_ln("-> config_write_files")
 	// ansii_print_info_ln(fmt.Sprintf("-> %dms", time.Since(start).Milliseconds()))
 }
