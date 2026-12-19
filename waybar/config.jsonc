@@ -1,11 +1,11 @@
 // -*- mode: jsonc -*-
 {
     "reload_style_on_change": true,
-    "layer": "bottom", // Waybar at top layer
-    "position": "top", // Waybar position (top|bottom|left|right)
+    "layer": "top", // Waybar at top layer
+    "position": "bottom", // Waybar position (top|bottom|left|right)
     // "height": 250, // Waybar height (to be removed for auto height)
     // "width": 1280, // Waybar width
-    "exclusive" : true,
+    "exclusive" : false,
     // "spacing": 32, // Gaps between modules (4px)
     "spacing": 8, // Gaps between modules (4px)
     "modules-left": [

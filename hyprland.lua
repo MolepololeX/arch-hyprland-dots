@@ -1,6 +1,6 @@
 -- TODO:
 -- Source: ~/.config/hypr/colors.conf — convert this file to Lua and ensure it is on Lua's package.path.
--- require("colors")
+require("colors")
 
 hl.env("LIBVA_DRIVER_NAME", "nvidia")
 hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
@@ -152,20 +152,27 @@ hl.config({
 		no_donation_nag = true,
 	},
 	general = {
-		gaps_in = 0,
-		gaps_out = 0,
+		gaps_in = 16,
+		gaps_out = 33,
 		float_gaps = 25,
+		-- border_size = 2,
 		border_size = 0,
 		col = {
-			-- active_border = "0xFF" .. TXT_FG, --TODO: after fixing colors import
-			-- inactive_border = "0xFF" .. TXT_BG,
+			-- active_border = "0xFF" .. TXT_FG,
+			-- active_border = {
+			-- 	colors = { COLOR1, COLOR0 },
+			-- 	angle = 90,
+			-- },
+			active_border = COLOR1,
+			-- active_border = RED
+			inactive_border = COLOR0,
 		},
 		resize_on_border = true,
 		allow_tearing = false,
 		layout = "dwindle",
 	},
 	decoration = {
-		rounding = 0,
+		rounding = 32,
 		rounding_power = 1.0,
 		active_opacity = 1.0,
 		inactive_opacity = 1.0,
@@ -176,13 +183,22 @@ hl.config({
 			-- color = "0x55" .. BG, --TODO after fixing colors import
 		},
 		blur = {
-			enabled = true,
+			variant = "acrylic",
+			acrylic = {
+				aberration = 0.0,
+				bulb = 8,
+				tint = COLOR6 .. "00",
+				clarity = 0.33,
+				-- refraction = 24.0
+			},
+			-- enabled = false,
 			size = 3,
 			passes = 3,
-			xray = true,
+			-- xray = false,
 			noise = 0.1,
-			-- brightness = 0.67,
-			brightness = 0.5,
+			-- special = true,
+			brightness = 0.33,
+			-- brightness = 1.0,
 		},
 	},
 	animations = {
@@ -233,13 +249,13 @@ hl.window_rule({
 	suppress_event = "maximize",
 })
 
-hl.window_rule({
-	name = "floating border",
-	match = {
-		float = true,
-	},
-	border_size = 0,
-})
+-- hl.window_rule({
+-- 	name = "floating border",
+-- 	match = {
+-- 		float = true,
+-- 	},
+-- 	border_size = 0,
+-- })
 
 hl.window_rule({
 	name = "fix-xwayland-drags",
@@ -323,5 +339,6 @@ hl.layer_rule({
 	match = {
 		namespace = "waybar",
 	},
-	blur = true,
+	-- blur = false,
+	blur = false,
 })
