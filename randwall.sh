@@ -24,12 +24,19 @@ else
 
 fi
 
+# awww img "$WALLPAPER" \
+#     --transition-type grow \
+#     --transition-pos 0.8,0.3 \
+#     --transition-fps 240 \
+#     --transition-duration 0.2 \
+#     # --filter Nearest
+
 awww img "$WALLPAPER" \
-    --transition-type grow \
-    --transition-pos 0.8,0.3 \
+    --transition-type wipe \
+    --transition-angle 30 \
     --transition-fps 240 \
-    --transition-duration 2 \
-    # --filter Nearest
+    --transition-duration 0.5 \
+#     # --filter Nearest
 
 # NOTE: wpg includes wal generation
 # wpg -s "$WALLPAPER"
@@ -38,7 +45,7 @@ awww img "$WALLPAPER" \
 echo "KILLING ALL INSTANCES OF OKWALL->"
 killall okwall
 echo "RUNNING OKWALL->"
-$HOME/go/bin/okwall -ok $WALLPAPER
+$HOME/go/bin/okwall -ok "$WALLPAPER"
 
 # prep colors for hyprland usage, is probably broken by now
 # sed -i -e 's/^/$/' ~/.cache/wal/colors-oomox
