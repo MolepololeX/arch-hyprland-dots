@@ -139,7 +139,6 @@ func loop(reader io.ReadCloser, bars []string, opts CmdLineOptions) {
 	}
 }
 
-// cava -p "/home/mlpx/.config/cava/waybar_raw.conf"
 func main() {
 
 	args := os.Args[1:]
