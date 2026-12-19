@@ -16,6 +16,19 @@ import (
 	"github.com/crazy3lf/colorconv"
 )
 
+const (
+	COLOR_DARK       = 0
+	COLOR_BRIGHT     = 7
+	COLOR_1          = 1
+	COLOR_2          = 2
+	COLOR_3          = 3
+	COLOR_4          = 4
+	COLOR_5          = 5
+	COLOR_6          = 6
+	COLOR_BACKGROUND = 8
+	COLOR_FOREGROUND = 9
+)
+
 // uint32 representing #00rrggbb
 type hex uint32
 
@@ -321,13 +334,13 @@ func writeWaybarFile(palette []hex) {
 // [colors.lua] format example
 // COLORNAME = "#hex"
 func writeHyprlandFile(palette []hex) {
-	cacheDir, err := os.UserConfigDir()
+	configDir, err := os.UserConfigDir()
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 
-	filePath := cacheDir + "/hypr/colors.lua"
+	filePath := configDir + "/hypr/colors.lua"
 	f, err := os.Create(filePath)
 	if err != nil {
 		fmt.Println(err)
@@ -365,10 +378,133 @@ func writeHyprlandFile(palette []hex) {
 	fmt.Printf("Wrote %d Bytes to: %s\n", numBytes, filePath)
 }
 
+// [frappe]
+// # Spicetify
+// text               = TEXT
+// subtext            = TEXT
+// main               = BASE
+// main-elevated      = SURFACE
+// highlight          = HIGHLIGHT
+// highlight-elevated = SURFACE2
+// sidebar            = DARKISH
+// player             = DARKISH2
+// card               = SURFACE
+// shadow             = DARKISH
+// selected-row       = OVERLAY
+// button             = IDK
+// button-active      = OVERLAY
+// button-disabled    = IDKDARKER
+// tab-active         = SURFACE
+// notification       = SURFACE
+// notification-error = ERROR
+// equalizer          = WHITE
+// misc               = SURFACE2
+//
+// # Catppuccin
+// crust              = 232634
+// mantle             = 292c3c
+// base               = 303446
+// surface0           = 414559
+// surface1           = 51576d
+// surface2           = acb0be
+// overlay0           = 737994
+// overlay1           = 838ba7
+// overlay2           = 949cbb
+// rosewater          = f2d5cf
+// flamingo           = eebebe
+// pink               = f4b8e4
+// maroon             = ea999c
+// red                = e78284
+// peach              = ef9f76
+// yellow             = e5c890
+// green              = a6d189
+// teal               = 81c8be
+// sapphire           = 85c1dc
+// blue               = 8caaee
+// sky                = 99dadb
+// mauve              = ca9ee6
+// lavender           = babbf1
+func writeSpicetifyFile(palette []hex) {
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	filePath := configDir + "/spicetify/Themes/catppuccin/color.ini"
+	f, err := os.Create(filePath)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer f.Close()
+
+	str := ""
+	str += "[frappe]\n"
+	str += "# Spicetify\n"
+	str += fmt.Sprintf("text               = %s\n", fmt.Sprintf("%06x", palette[COLOR_FOREGROUND]))
+	str += fmt.Sprintf("subtext            = %s\n", fmt.Sprintf("%06x", palette[COLOR_4]))
+	str += fmt.Sprintf("main               = %s\n", fmt.Sprintf("%06x", palette[COLOR_DARK]))
+	str += fmt.Sprintf("main-elevated      = %s\n", fmt.Sprintf("%06x", palette[COLOR_DARK]))
+	str += fmt.Sprintf("highlight          = %s\n", fmt.Sprintf("%06x", palette[COLOR_1]))
+	str += fmt.Sprintf("highlight-elevated = %s\n", fmt.Sprintf("%06x", palette[COLOR_2]))
+	str += fmt.Sprintf("sidebar            = %s\n", fmt.Sprintf("%06x", palette[COLOR_DARK]))
+	str += fmt.Sprintf("player             = %s\n", fmt.Sprintf("%06x", palette[COLOR_1]))
+	str += fmt.Sprintf("card               = %s\n", fmt.Sprintf("%06x", palette[COLOR_2]))
+	str += fmt.Sprintf("shadow             = %s\n", fmt.Sprintf("%06x", palette[COLOR_1]))
+	str += fmt.Sprintf("selected-row       = %s\n", fmt.Sprintf("%06x", palette[COLOR_BRIGHT]))
+	str += fmt.Sprintf("button             = %s\n", fmt.Sprintf("%06x", palette[COLOR_5]))
+	str += fmt.Sprintf("button-active      = %s\n", fmt.Sprintf("%06x", palette[COLOR_6]))
+	str += fmt.Sprintf("button-disabled    = %s\n", fmt.Sprintf("%06x", palette[COLOR_2]))
+	str += fmt.Sprintf("tab-active         = %s\n", fmt.Sprintf("%06x", palette[COLOR_1]))
+	str += fmt.Sprintf("notification       = %s\n", fmt.Sprintf("%06x", palette[COLOR_1]))
+	str += fmt.Sprintf("notification-error = %s\n", fmt.Sprintf("%06x", palette[COLOR_6]))
+	str += fmt.Sprintf("equalizer          = %s\n", fmt.Sprintf("%06x", palette[COLOR_FOREGROUND]))
+	str += fmt.Sprintf("misc               = %s\n", fmt.Sprintf("%06x", palette[COLOR_5]))
+
+	str += "\n"
+	str += "# Catppuccin\n"
+
+	str += fmt.Sprintf("crust              = %s\n", fmt.Sprintf("%06x", palette[8]))
+	str += fmt.Sprintf("mantle             = %s\n", fmt.Sprintf("%06x", palette[8]))
+	str += fmt.Sprintf("base               = %s\n", fmt.Sprintf("%06x", palette[8]))
+
+	str += fmt.Sprintf("surface0           = %s\n", fmt.Sprintf("%06x", palette[9]))
+	str += fmt.Sprintf("surface1           = %s\n", fmt.Sprintf("%06x", palette[9]))
+	str += fmt.Sprintf("surface2           = %s\n", fmt.Sprintf("%06x", palette[9]))
+
+	str += fmt.Sprintf("overlay0           = %s\n", fmt.Sprintf("%06x", palette[7]))
+	str += fmt.Sprintf("overlay1           = %s\n", fmt.Sprintf("%06x", palette[7]))
+	str += fmt.Sprintf("overlay2           = %s\n", fmt.Sprintf("%06x", palette[7]))
+
+	str += fmt.Sprintf("rosewater          = %s\n", fmt.Sprintf("%06x", palette[1]))
+	str += fmt.Sprintf("flamingo           = %s\n", fmt.Sprintf("%06x", palette[2]))
+	str += fmt.Sprintf("pink               = %s\n", fmt.Sprintf("%06x", palette[3]))
+	str += fmt.Sprintf("maroon             = %s\n", fmt.Sprintf("%06x", palette[4]))
+	str += fmt.Sprintf("red                = %s\n", fmt.Sprintf("%06x", palette[5]))
+	str += fmt.Sprintf("peach              = %s\n", fmt.Sprintf("%06x", palette[6]))
+	str += fmt.Sprintf("yellow             = %s\n", fmt.Sprintf("%06x", palette[1]))
+	str += fmt.Sprintf("green              = %s\n", fmt.Sprintf("%06x", palette[2]))
+	str += fmt.Sprintf("teal               = %s\n", fmt.Sprintf("%06x", palette[3]))
+	str += fmt.Sprintf("sapphire           = %s\n", fmt.Sprintf("%06x", palette[4]))
+	str += fmt.Sprintf("blue               = %s\n", fmt.Sprintf("%06x", palette[5]))
+	str += fmt.Sprintf("sky                = %s\n", fmt.Sprintf("%06x", palette[6]))
+	str += fmt.Sprintf("mauve              = %s\n", fmt.Sprintf("%06x", palette[1]))
+	str += fmt.Sprintf("lavender           = %s\n", fmt.Sprintf("%06x", palette[2]))
+
+	numBytes, err := f.Write([]byte(str))
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Printf("Wrote %d Bytes to: %s\n", numBytes, filePath)
+}
+
 func writeConfigFiles(palette []hex) {
 	writeKittyFile(palette)
 	writeWaybarFile(palette)
 	writeHyprlandFile(palette)
+	writeSpicetifyFile(palette)
 }
 
 func getDefaultOpts() CommandLineOptions {
