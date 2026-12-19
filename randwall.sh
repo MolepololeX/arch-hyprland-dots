@@ -16,7 +16,8 @@ awww img "$WALLPAPER" \
 # wpg -s "$WALLPAPER"
 
 # INFO : IMAGINE MAN CHECKT OB IN DER HYPRLAND ENV DER GO/BIN PATH DRINNE IST NOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOORRRRRRRRRRRRRRRRRR
-$HOME/go/bin/okwall $WALLPAPER
+killall okwall
+$HOME/go/bin/okwall -w=0.3 $WALLPAPER
 
 # prep colors for hyprland usage, is probably broken by now
 sed -i -e 's/^/$/' ~/.cache/wal/colors-oomox

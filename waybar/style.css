@@ -109,28 +109,31 @@ window#waybar {
 }
 
 #clock {
-    color: @color2;
+    color: @color6;
 }
 #network {
-    color: @color2;
+    color: @color5;
 }
 #pulseaudio {
-    color: @color3;
-}
-#backlight {
     color: @color4;
 }
+#backlight {
+    color: @color3;
+}
 #battery {
-    color: @color5;
+    color: @color2;
+}
+#workspaces button {
+    color: @color1;
+}
+#workspaces button.active {
+    color: @color6;
 }
 #mpris {
     color: @color6;
 }
-#workspaces button {
-    color: @color7;
-}
-#workspaces button.active {
-    color: @color2;
+#custom-cava{
+    color: @color6;
 }
 
 #mpris {

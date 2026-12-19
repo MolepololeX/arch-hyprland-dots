@@ -181,7 +181,8 @@ hl.config({
 			passes = 3,
 			xray = true,
 			noise = 0.1,
-			brightness = 0.67,
+			-- brightness = 0.67,
+			brightness = 0.5,
 		},
 	},
 	animations = {

@@ -24,8 +24,9 @@ func hexToRgb255(c hex) (uint8, uint8, uint8) {
 }
 
 type CommandLineOptions struct {
-	filePath        string
-	lightnessWeight float64
+	filePath         string
+	lightnessWeight  float64
+	downsampleFactor int
 }
 
 func readImage(opts CommandLineOptions) image.Image {
@@ -65,12 +66,13 @@ func getAnsiiTerminator() string {
 	return "\033[0m"
 }
 
-func getImageColorsALL(image image.Image) map[hex]int {
+func getImageColorsALL(image image.Image, opts CommandLineOptions) map[hex]int {
 	m := make(map[hex]int)
+	inc := opts.downsampleFactor
 
 	bounds := image.Bounds()
-	for x := bounds.Min.X; x < bounds.Max.X; x++ {
-		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+	for x := bounds.Min.X; x < bounds.Max.X; x += inc {
+		for y := bounds.Min.Y; y < bounds.Max.Y; y += inc {
 			hex := colorToHex(image.At(x, y))
 			m[hex]++
 		}
@@ -325,6 +327,7 @@ func getDefaultOpts() CommandLineOptions {
 	var opts CommandLineOptions
 	opts.filePath = ""
 	opts.lightnessWeight = 1.0
+	opts.downsampleFactor = 1
 	return opts
 }
 
@@ -338,6 +341,8 @@ func cliPrintHelpText() {
 	fmt.Println("		greater means output is more focused on lightness")
 	fmt.Println("		smaller means output is more focused on saturation")
 	fmt.Printf("		default: %f, meaning equal lightness and saturation weighting\n", getDefaultOpts().lightnessWeight)
+	fmt.Println("-d		sets the downsample factor to a fixed amount (e.g 2, 4, 5)")
+	fmt.Println("		currently only destroys highlight colors for better performance")
 }
 
 func cliPrepOpts() (CommandLineOptions, bool) {
@@ -358,6 +363,15 @@ func cliPrepOpts() (CommandLineOptions, bool) {
 			}
 			opts.lightnessWeight = f
 		}
+
+		if strings.Contains(arg, "-d=") {
+			i, err := strconv.Atoi(arg[3:])
+			if err != nil {
+				fmt.Println(err)
+				return opts, false
+			}
+			opts.downsampleFactor = i
+		}
 	}
 
 	if opts.filePath == "" {
@@ -375,7 +389,7 @@ func main() {
 	}
 
 	image := readImage(opts)
-	colorMap := getImageColorsALL(image)
+	colorMap := getImageColorsALL(image, opts)
 	colors := sortImageColors(colorMap, opts)
 	palette := generateColorPalette(colors)
 	writeConfigFiles(palette)
