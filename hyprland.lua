@@ -152,8 +152,10 @@ hl.config({
 		no_donation_nag = true,
 	},
 	general = {
-		gaps_in = 16,
-		gaps_out = 34,
+		-- gaps_in = 16,
+		-- gaps_out = 34,
+		gaps_in = 0,
+		gaps_out = 0,
 		float_gaps = 25,
 		-- border_size = 2,
 		border_size = 0,
@@ -163,7 +165,7 @@ hl.config({
 			-- 	colors = { COLOR1, COLOR0 },
 			-- 	angle = 90,
 			-- },
-			active_border = COLOR1,
+			active_border = COLOR6,
 			-- active_border = RED
 			inactive_border = COLOR0,
 		},
@@ -172,7 +174,7 @@ hl.config({
 		layout = "dwindle",
 	},
 	decoration = {
-		rounding = 32,
+		rounding = 0,
 		rounding_power = 1.0,
 		active_opacity = 1.0,
 		inactive_opacity = 1.0,
@@ -340,5 +342,5 @@ hl.layer_rule({
 		namespace = "waybar",
 	},
 	-- blur = false,
-	blur = false,
+	blur = true,
 })
