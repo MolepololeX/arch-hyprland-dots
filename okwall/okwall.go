@@ -43,11 +43,7 @@ type lab struct {
 	b float64
 }
 
-func hexToRgb255(c hex) (uint8, uint8, uint8) {
-	return uint8(c >> 16), uint8(c >> 8), uint8(c)
-}
-
-type CommandLineOptions struct {
+type cli_opts struct {
 	filePath            string
 	lightnessWeight     float64
 	downsampleFactor    int
@@ -56,7 +52,11 @@ type CommandLineOptions struct {
 	useoklab            bool
 }
 
-func readImage(opts CommandLineOptions) image.Image {
+func color_hex_to_rgb255(c hex) (uint8, uint8, uint8) {
+	return uint8(c >> 16), uint8(c >> 8), uint8(c)
+}
+
+func image_read(opts cli_opts) image.Image {
 	f, err := os.Open(opts.filePath)
 	if err != nil {
 		fmt.Println(err)
@@ -72,7 +72,7 @@ func readImage(opts CommandLineOptions) image.Image {
 	return image
 }
 
-func colorToHex(color color.Color) hex {
+func color_color_to_hex(color color.Color) hex {
 	r, g, b, _ := color.RGBA()
 	// fmt.Printf("R%f\nG%f\nB%f\n", float32(r)/65535.0*255.0, float32(g)/65535.0*255.0, float32(b)/65535.0*255.0)
 	// (col >> 8 for 65535 to 255 range conv) << (4 * x) for placing in hex sequence (#xx(xx)xx)
@@ -84,23 +84,23 @@ func colorToHex(color color.Color) hex {
 	return hex(r + g + b)
 }
 
-func getAnsiiColorSequence(color hex) string {
-	r, g, b := hexToRgb255(color)
+func ansii_get_color_sequence(color hex) string {
+	r, g, b := color_hex_to_rgb255(color)
 	return fmt.Sprintf("\033[38;2;%d;%d;%dm", r, g, b)
 }
 
-func getAnsiiTerminator() string {
+func ansii_get_terminator() string {
 	return "\033[0m"
 }
 
-func getImageColorsALL(image image.Image, opts CommandLineOptions) map[hex]int {
+func image_get_colormap(image image.Image, opts cli_opts) map[hex]int {
 	m := make(map[hex]int)
 	inc := opts.downsampleFactor
 
 	bounds := image.Bounds()
 	for x := bounds.Min.X; x < bounds.Max.X; x += inc {
 		for y := bounds.Min.Y; y < bounds.Max.Y; y += inc {
-			hex := colorToHex(image.At(x, y))
+			hex := color_color_to_hex(image.At(x, y))
 			m[hex]++
 		}
 	}
@@ -108,7 +108,7 @@ func getImageColorsALL(image image.Image, opts CommandLineOptions) map[hex]int {
 	return m
 }
 
-func linearSrgbToOklab(c vec3) lab {
+func color_linear_srgb_to_oklab(c vec3) lab {
 	l := 0.4122214708*c.x + 0.5363325363*c.y + 0.0514459929*c.z
 	m := 0.2119034982*c.x + 0.6806995451*c.y + 0.1073969566*c.z
 	s := 0.0883024619*c.x + 0.2817188376*c.y + 0.6299787005*c.z
@@ -124,11 +124,11 @@ func linearSrgbToOklab(c vec3) lab {
 	}
 }
 
-func oklabGetChroma(lab lab) float64 {
+func color_oklab_get_chroma(lab lab) float64 {
 	return math.Sqrt(lab.a*lab.a + lab.b*lab.b)
 }
 
-func rgb255toLinear(r uint8, g uint8, b uint8) vec3 {
+func color_rgb255_to_linear_srgb(r uint8, g uint8, b uint8) vec3 {
 	var rgb vec3
 	rgb.x = math.Pow(float64(r), 2.2)
 	rgb.y = math.Pow(float64(g), 2.2)
@@ -136,7 +136,37 @@ func rgb255toLinear(r uint8, g uint8, b uint8) vec3 {
 	return rgb
 }
 
-func sortImageColors(colormap map[hex]int, opts CommandLineOptions) []hex {
+func colors_sort_hsl(colors []hex, opts cli_opts) {
+	sort.SliceStable(colors, func(i, j int) bool {
+		_, sI, lI := colorconv.RGBToHSL(color_hex_to_rgb255(colors[i]))
+		_, sJ, lJ := colorconv.RGBToHSL(color_hex_to_rgb255(colors[j]))
+		compI := sI + lI*opts.lightnessWeight
+		compJ := sJ + lJ*opts.lightnessWeight
+		if compI == compJ {
+			return colors[i] < colors[j]
+		} else {
+			return compI < compJ
+		}
+	})
+}
+
+func colors_sort_oklab(colors []hex, opts cli_opts) {
+	sort.SliceStable(colors, func(i, j int) bool {
+		labI := color_linear_srgb_to_oklab(color_rgb255_to_linear_srgb(color_hex_to_rgb255(colors[i])))
+		cI := color_oklab_get_chroma(labI)
+		labJ := color_linear_srgb_to_oklab(color_rgb255_to_linear_srgb(color_hex_to_rgb255(colors[j])))
+		cJ := color_oklab_get_chroma(labJ)
+		compI := cI + labI.l*opts.lightnessWeight
+		compJ := cJ + labJ.l*opts.lightnessWeight
+		if compI == compJ {
+			return colors[i] < colors[j]
+		} else {
+			return compI < compJ
+		}
+	})
+}
+
+func colormap_sort(colormap map[hex]int, opts cli_opts) []hex {
 	// sort keys/colors by some thing digga IDK
 	colors := make([]hex, len(colormap))
 	i := 0
@@ -146,38 +176,16 @@ func sortImageColors(colormap map[hex]int, opts CommandLineOptions) []hex {
 	}
 
 	if opts.useoklab {
-		sort.SliceStable(colors, func(i, j int) bool {
-			labI := linearSrgbToOklab(rgb255toLinear(hexToRgb255(colors[i])))
-			cI := oklabGetChroma(labI)
-			labJ := linearSrgbToOklab(rgb255toLinear(hexToRgb255(colors[j])))
-			cJ := oklabGetChroma(labJ)
-			compI := cI + labI.l*opts.lightnessWeight
-			compJ := cJ + labJ.l*opts.lightnessWeight
-			if compI == compJ {
-				return colors[i] < colors[j]
-			} else {
-				return compI < compJ
-			}
-		})
+		colors_sort_oklab(colors, opts)
 	} else {
-		sort.SliceStable(colors, func(i, j int) bool {
-			_, sI, lI := colorconv.RGBToHSL(hexToRgb255(colors[i]))
-			_, sJ, lJ := colorconv.RGBToHSL(hexToRgb255(colors[j]))
-			compI := sI + lI*opts.lightnessWeight
-			compJ := sJ + lJ*opts.lightnessWeight
-			if compI == compJ {
-				return colors[i] < colors[j]
-			} else {
-				return compI < compJ
-			}
-		})
+		colors_sort_hsl(colors, opts)
 	}
 
 	return colors
 }
 
 // returns (foreground [hex], background [hex])
-func getForegroundAndBackgroundColors(palette []hex, opts CommandLineOptions) (hex, hex) {
+func palette_get_foreground_background(palette []hex, opts cli_opts) (hex, hex) {
 	// var backgroundColor hex
 	// var foregroundColor hex
 	// _, _, darkestL := colorconv.RGBToHSL(255, 255, 255)
@@ -197,7 +205,7 @@ func getForegroundAndBackgroundColors(palette []hex, opts CommandLineOptions) (h
 	foregroundColor := palette[6]
 
 	{
-		dH, dS, dL := colorconv.RGBToHSL(hexToRgb255(backgroundColor))
+		dH, dS, dL := colorconv.RGBToHSL(color_hex_to_rgb255(backgroundColor))
 		// if dL > 0.05 {
 		dL = opts.backgroundLightness
 		// }
@@ -206,9 +214,9 @@ func getForegroundAndBackgroundColors(palette []hex, opts CommandLineOptions) (h
 			fmt.Println(err)
 			panic(err)
 		}
-		backgroundColor = colorToHex(dC)
+		backgroundColor = color_color_to_hex(dC)
 
-		bH, bS, bL := colorconv.RGBToHSL(hexToRgb255(foregroundColor))
+		bH, bS, bL := colorconv.RGBToHSL(color_hex_to_rgb255(foregroundColor))
 		// if bL < opts. {
 		bL = opts.foregroundLightness
 		// }
@@ -217,14 +225,14 @@ func getForegroundAndBackgroundColors(palette []hex, opts CommandLineOptions) (h
 			fmt.Println(err)
 			panic(err)
 		}
-		foregroundColor = colorToHex(bC)
+		foregroundColor = color_color_to_hex(bC)
 	}
 
 	return foregroundColor, backgroundColor
 }
 
 // palette -> 0..steps - 1 --- colors, after that background, foreground
-func generateColorPalette(colors []hex, opts CommandLineOptions) []hex {
+func colors_generate_palette(colors []hex, opts cli_opts) []hex {
 
 	// bounds := image.Bounds()
 
@@ -243,7 +251,7 @@ func generateColorPalette(colors []hex, opts CommandLineOptions) []hex {
 		// fmt.Printf("%s #%x appeared %d times\n", getAnsiiColorSequence(k)+"█"+getAnsiiTerminator(), k, m[k])
 	}
 
-	foregroundColor, backgroundColor := getForegroundAndBackgroundColors(palette, opts)
+	foregroundColor, backgroundColor := palette_get_foreground_background(palette, opts)
 	palette = append(palette, backgroundColor)
 	palette = append(palette, foregroundColor)
 
@@ -253,7 +261,7 @@ func generateColorPalette(colors []hex, opts CommandLineOptions) []hex {
 		if i == len(palette)-2 {
 			fmt.Printf("  | ")
 		}
-		fmt.Printf(" %s ", getAnsiiColorSequence(c)+""+getAnsiiTerminator())
+		fmt.Printf(" %s ", ansii_get_color_sequence(c)+""+ansii_get_terminator())
 	}
 	fmt.Printf("\n")
 	fmt.Println()
@@ -282,7 +290,7 @@ func generateColorPalette(colors []hex, opts CommandLineOptions) []hex {
 // color14      #9B4B61
 // color7       #d9acb4
 // color15      #d9acb4
-func writeKittyFile(palette []hex) {
+func config_write_kitty_file(palette []hex) {
 	cacheDir, err := os.UserCacheDir()
 	if err != nil {
 		fmt.Println(err)
@@ -348,7 +356,7 @@ func writeKittyFile(palette []hex) {
 // @define-color color13 #4C4445;
 // @define-color color14 #706261;
 // @define-color color15 #bca7a8;
-func writeWaybarFile(palette []hex) {
+func config_write_waybar_file(palette []hex) {
 	cacheDir, err := os.UserCacheDir()
 	if err != nil {
 		fmt.Println(err)
@@ -395,7 +403,7 @@ func writeWaybarFile(palette []hex) {
 
 // [colors.lua] format example
 // COLORNAME = "#hex"
-func writeHyprlandFile(palette []hex) {
+func config_write_hyprland_file(palette []hex) {
 	configDir, err := os.UserConfigDir()
 	if err != nil {
 		fmt.Println(err)
@@ -486,7 +494,7 @@ func writeHyprlandFile(palette []hex) {
 // sky                = 99dadb
 // mauve              = ca9ee6
 // lavender           = babbf1
-func writeSpicetifyFile(palette []hex) {
+func config_write_spicetify_file(palette []hex) {
 	configDir, err := os.UserConfigDir()
 	if err != nil {
 		fmt.Println(err)
@@ -562,15 +570,15 @@ func writeSpicetifyFile(palette []hex) {
 	fmt.Printf("Wrote %d Bytes to: %s\n", numBytes, filePath)
 }
 
-func writeConfigFiles(palette []hex) {
-	writeKittyFile(palette)
-	writeWaybarFile(palette)
-	writeHyprlandFile(palette)
-	writeSpicetifyFile(palette)
+func config_write_files(palette []hex) {
+	config_write_kitty_file(palette)
+	config_write_waybar_file(palette)
+	config_write_hyprland_file(palette)
+	config_write_spicetify_file(palette)
 }
 
-func cli_opts_get_default() CommandLineOptions {
-	var opts CommandLineOptions
+func cli_opts_get_default() cli_opts {
+	var opts cli_opts
 	opts.filePath = ""
 	opts.lightnessWeight = 1.0
 	opts.downsampleFactor = 1
@@ -580,7 +588,7 @@ func cli_opts_get_default() CommandLineOptions {
 	return opts
 }
 
-func cliPrintHelpText() {
+func cli_print_helptext() {
 	opts := cli_opts_get_default()
 
 	fmt.Println("okwall, an ok wallpaper color extraction utility")
@@ -598,7 +606,7 @@ func cliPrintHelpText() {
 	fmt.Println("-ok		default off, if given uses oklab for color picking logic")
 }
 
-func cli_opts_prepare() (CommandLineOptions, bool) {
+func cli_opts_prepare() (cli_opts, bool) {
 	args := os.Args[1:]
 	opts := cli_opts_get_default()
 
@@ -659,13 +667,13 @@ func cli_opts_prepare() (CommandLineOptions, bool) {
 func main() {
 	opts, valid := cli_opts_prepare()
 	if !valid {
-		cliPrintHelpText()
+		cli_print_helptext()
 		return
 	}
 
-	image := readImage(opts)
-	colorMap := getImageColorsALL(image, opts)
-	colors := sortImageColors(colorMap, opts)
-	palette := generateColorPalette(colors, opts)
-	writeConfigFiles(palette)
+	image := image_read(opts)
+	colormap := image_get_colormap(image, opts)
+	colors := colormap_sort(colormap, opts)
+	palette := colors_generate_palette(colors, opts)
+	config_write_files(palette)
 }
