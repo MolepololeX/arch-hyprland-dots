@@ -4,19 +4,30 @@
 window{
     /* background-color: @background; */
     background-color: rgba(0,0,0,0);
-    color: @color2;
+    color: @color3;
     font-family: GeistMono Nerd Font;
+    /* font-family: Iosevka Nerd Font; */
     font-size: 18px;
     font-weight: 700;
 }
 /* Selector for a box that everything else sits inside of */
 #outer-box {
     /* background-color: red; */
-    margin: 8px;
+    /* margin: 8px; */
 }
 /* Selector for the text box for filtering items */
 #input {
     /* border-radius: 5px; */
+}
+#input {
+	/* border-radius: 10px 10px 0px 0px; */
+    border:  0px;
+    /* padding: 10px; */
+    margin: 12px;
+    /* font-size: 22px; */
+	color: @color6;
+	/* background-color: @color6; */
+    background-color: transparent;
 }
 
 /* Selector for the scroll window containing inner-box */
@@ -29,26 +40,34 @@ window{
 
 /* Selector for the box containing text and if present, images */
 #entry {
-    margin: 8px 0px;
+    /* margin: 8px 0px; */
+    /* color: color6; */
     /* border-radius: 5px; */
 }
 
-#entry:selected{
-    color: @background;
-    background-color: @foreground;
-}
 
 /* Selector for the box containing the name of the program/option inserted */
 #text {
+    /* color: color6; */
 }
 
-#text:selected{
-    color: @background;
-    background-color: @foreground;
-}
 
 /* Selector for images displayed in entries */
 #img {
-    margin: 8px 8px;
+    margin: 12px;
     border-radius: 5px;
+}
+
+#entry:selected{
+    color: @color6;
+    background-color: transparent;
+}
+
+#text:selected{
+    color: @color6;
+    background-color: transparent;
+}
+
+#img:selected{
+    background-color: transparent;
 }

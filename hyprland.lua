@@ -153,7 +153,7 @@ hl.config({
 	},
 	general = {
 		gaps_in = 16,
-		gaps_out = 33,
+		gaps_out = 34,
 		float_gaps = 25,
 		-- border_size = 2,
 		border_size = 0,
