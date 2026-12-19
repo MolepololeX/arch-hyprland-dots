@@ -205,6 +205,7 @@ func palette_get_foreground_background(palette []hex, opts cli_opts) (hex, hex) 
 	backgroundColor := palette[1]
 	foregroundColor := palette[6]
 
+	//TODO: add oklab fore and background picking
 	{
 		dH, dS, dL := colorconv.RGBToHSL(color_hex_to_rgb255(backgroundColor))
 		// if dL > 0.05 {

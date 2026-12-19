@@ -9,6 +9,7 @@
     // "spacing": 32, // Gaps between modules (4px)
     "spacing": 8, // Gaps between modules (4px)
     "modules-left": [
+        // "custom/powerbutton",
         "hyprland/workspaces"
     ],
     "modules-center": [
@@ -23,6 +24,7 @@
         "pulseaudio",
         "network",
         "clock"
+        // "custom/wpbutton"
     ],
     "mpris": {
         "player": "spotify",
@@ -118,5 +120,15 @@
         "exec": "/home/$USER/go/bin/waybarCavaRunner",
         "format": "{}",
         "return-type": "text"
+    },
+    "custom/wpbutton": {
+        "format": "󰮔",
+        "on-click": "/home/$USER/.config/hypr/randwall.sh",
+        "tooltip": false
+    },
+    "custom/powerbutton": {
+        "format": "󱠆",
+        "on-click": "wlogout",
+        "tooltip": false
     }
 }
