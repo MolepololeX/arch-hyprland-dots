@@ -65,8 +65,8 @@
     "battery": {
         "states": {
             // "good": 95,
-            // "warning": 30,
-            "critical": 7
+            "warning": 10,
+            "critical": 5
         },
         "format": "{capacity}% {icon}",
         "format-full": "{capacity}% {icon}",
@@ -75,6 +75,7 @@
         "format-alt": "{time} {icon}",
         // "format-good": "", // An empty format will hide the module
         // "format-full": "",
+        // "format-critical" : ["𝞱"],
         "format-icons": ["", "", "", "", ""]
     },
     "power-profiles-daemon": {
